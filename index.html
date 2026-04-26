@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>💌 A Letter for Rea | Someone Special 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, cursive;
+            background: #fae1dd;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fae1dd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.6s ease;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #f08080;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .speech-bubble {
+            position: fixed;
+            top: 20%;
+            right: 12%;
+            left: auto;
+            transform: translateX(0) scale(0.9);
+            background: white;
+            border-radius: 28px;
+            padding: 14px 22px;
+            max-width: 320px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #2d3e50;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+            pointer-events: none;
+            border: 2px solid #ffb7b0;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 20px;
+            border-width: 12px 10px 0 10px;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+        }
+
+        .letter-link-container {
+            position: fixed;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 250;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.2s;
+            pointer-events: none;
+        }
+
+        .letter-link-container.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .open-letter-btn {
+            background: #f08080;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            font-family: 'Brush Script MT';
+            transition: all 0.2s;
+            border: 2px solid #fff2e6;
+        }
+
+        .open-letter-btn:hover {
+            background: #e26362;
+            transform: scale(1.02);
+        }
+
+        .letter-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .letter-modal.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .envelope-wrapper {
+            background: #92007c;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 340px;
+            height: 240px;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 2;
+            border-top: 135px solid #f7aaec;
+            border-right: 170px solid transparent;
+            border-left: 170px solid transparent;
+            transform-origin: top;
+            transition: all 0.5s ease-in-out 0.7s;
+        }
+
+        .envelope::after {
+            content: "";
+            position: absolute;
+            z-index: 2;
+            width: 0;
+            height: 0;
+            border-top: 135px solid transparent;
+            border-right: 170px solid #f7aaec;
+            border-bottom: 105px solid #f7aaec;
+            border-left: 170px solid #f7aaec;
+        }
+
+        .letter {
+            position: absolute;
+            right: 20%;
+            bottom: 0;
+            width: 54%;
+            height: 80%;
+            background: #fffef7;
+            text-align: center;
+            transition: all 1s ease-in-out;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+            padding: 20px 12px;
+            border-radius: 4px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            cursor: grab;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
+
+        .letter:active {
+            cursor: grabbing;
+        }
+
+        .letter::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .letter::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .letter::-webkit-scrollbar-thumb {
+            background: #f08080;
+            border-radius: 10px;
+        }
+
+        .letter .text {
+            font-family: 'Segoe UI', 'Quicksand', sans-serif;
+            color: #444;
+            text-align: center;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .letter .text.show-text {
+            opacity: 1;
+        }
+
+        .letter .text strong {
+            font-size: 1.1rem;
+            color: #d45c4c;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .letter .text p {
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+
+        .question-text {
+            font-size: 0.95rem !important;
+            font-weight: bold !important;
+            color: #c0392b !important;
+            background: #ffe0e0;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            margin: 12px auto !important;
+            width: fit-content;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(192, 57, 43, 0.2);
+        }
+
+        .heart-icon {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            width: 28px;
+            height: 28px;
+            background: #fc08e7;
+            z-index: 10;
+            transform: translate(-50%, -20%) rotate(-45deg);
+            transition: transform 0.5s ease-in-out 0.4s;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .heart-icon::before,
+        .heart-icon::after {
+            content: "";
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: #fc08e7;
+            border-radius: 50%;
+        }
+
+        .heart-icon::before {
+            top: -14px;
+            left: 0;
+        }
+
+        .heart-icon::after {
+            left: 14px;
+            top: 0;
+        }
+
+        .flap .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .flap .letter {
+            bottom: 110px;
+            transform: scale(1.3);
+            transition-delay: 0.5s;
+        }
+
+        .flap .heart-icon {
+            transform: rotate(45deg);
+            transition-delay: 0.2s;
+            opacity: 0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-buttons.show-buttons {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .btn-yes,
+        .btn-no {
+            border: none;
+            padding: 10px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-yes {
+            background: #f08080;
+            color: white;
+        }
+
+        .btn-yes:active {
+            background: #e26362;
+            transform: scale(0.98);
+        }
+
+        .btn-no {
+            background: #b0b0b0;
+            color: #2d2d2d;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .action-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 220, 200, 0.9);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #b1473a;
+            z-index: 99;
+            backdrop-filter: blur(4px);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            color: #999;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .reset-btn-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 99;
+        }
+
+        .reset-btn {
+            background: rgba(240, 128, 128, 0.9);
+            backdrop-filter: blur(4px);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .reset-btn:hover {
+            background: #e26362;
+            transform: scale(1.02);
+        }
+
+        .frame {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            left: auto;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            padding: 5px 14px;
+            border-radius: 40px;
+            color: white;
+            font-size: 10px;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .envelope {
+                width: 300px;
+                height: 210px;
+            }
+
+            .envelope::before {
+                border-top: 118px solid #f7aaec;
+                border-right: 150px solid transparent;
+                border-left: 150px solid transparent;
+            }
+
+            .envelope::after {
+                border-top: 118px solid transparent;
+                border-right: 150px solid #f7aaec;
+                border-bottom: 92px solid #f7aaec;
+                border-left: 150px solid #f7aaec;
+            }
+
+            .speech-bubble {
+                top: 15%;
+                right: 5%;
+                max-width: 260px;
+                font-size: 0.9rem;
+                padding: 10px 16px;
+            }
+
+            .btn-yes,
+            .btn-no {
+                padding: 8px 20px;
+                font-size: 0.9rem;
+            }
+
+            .reset-btn {
+                padding: 6px 14px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading" id="js-loader">
+        <div class="loader"></div>
+    </div>
+    <div class="wrapper"><canvas id="c"></canvas></div>
+    <div class="action-hint">✨ Tap the messenger to start ✨</div>
+
+    <div class="reset-btn-container">
+        <button id="resetBtn" class="reset-btn">🔄 Reset</button>
+    </div>
+
+    <div id="speechBubble" class="speech-bubble"></div>
+    <div id="letterLinkContainer" class="letter-link-container">
+        <button id="openLetterBtn" class="open-letter-btn">Open the Letter </button>
+    </div>
+    <div id="letterModal" class="letter-modal">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelopePaper">
+                <div class="letter" id="letterContent">
+                    <div class="text" id="letterText">
+                        <strong>For Rea, 💖</strong>
+                        <p>From the moment we met, you've made my world brighter. Every smile, every little chat... it
+                            all means so much to me.</p>
+                        <p>I've been waiting for the perfect moment to ask you this...</p>
+                        <div class="question-text">✨ Will you be my girlfriend? ✨</div>
+                        <p style="font-size: 11px; color: #888; margin-top: 12px;">💖</p>
+                        <div class="scroll-hint">↓ Scroll down ↓</div>
+                    </div>
+                </div>
+            </div>
+            <div class="heart-icon" id="heartIcon"></div>
+        </div>
+        <div class="modal-buttons" id="modalButtons">
+            <button class="btn-yes" id="yesBtnModal">💖 Yes! Absolutely 💖</button>
+            <button class="btn-no" id="noBtnModal">🙈 No thanks</button>
+        </div>
+    </div>
+
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/108/three.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/gh/mrdoob/Three.js@r92/examples/js/loaders/GLTFLoader.js'></script>
+
+    <script>
+        (function () {
+            let scene, renderer, camera, model, neck, waist, possibleAnims, mixer, idle, clock = new THREE.Clock();
+            let currentlyAnimating = false;
+            let raycaster = new THREE.Raycaster();
+            let loaderAnim = document.getElementById('js-loader');
+            let isConversationActive = false;
+            let awkwardInterval = null;
+            let modelLoaded = false;
+            let waveAnim = null;
+            let danceAnim = null;
+            let searchAnim = null;
+            let confusedAnim = null;
+            let jumpAnim = null;
+            let pocketsAnim = null;
+            let ropeAnim = null;
+            let golfAnim = null;
+            let reactAnim = null;
+            let scrollListenerAdded = false;
+            let conversationCancelled = false;
+            let canClickCharacter = true;
+
+            const bubbleEl = document.getElementById('speechBubble');
+            const letterLinkContainer = document.getElementById('letterLinkContainer');
+            const openLetterBtn = document.getElementById('openLetterBtn');
+            const letterModal = document.getElementById('letterModal');
+            const envelopeWrapper = document.getElementById('envelopeWrapper');
+            const heartIcon = document.getElementById('heartIcon');
+            const yesBtnModal = document.getElementById('yesBtnModal');
+            const noBtnModal = document.getElementById('noBtnModal');
+            const modalButtons = document.getElementById('modalButtons');
+            const letterText = document.getElementById('letterText');
+            const letterContentDiv = document.getElementById('letterContent');
+            const resetBtn = document.getElementById('resetBtn');
+
+            function playModifierAnimation(from, fSpeed, to, tSpeed) {
+                if (!to || !from) return;
+                to.setLoop(THREE.LoopOnce);
+                to.reset();
+                to.play();
+                from.crossFadeTo(to, fSpeed, true);
+                currentlyAnimating = true;
+                setTimeout(function () {
+                    if (from && to) {
+                        from.enabled = true;
+                        to.crossFadeTo(from, tSpeed, true);
+                    }
+                    currentlyAnimating = false;
+                }, to._clip.duration * 1000 - (tSpeed + fSpeed) * 1000);
+            }
+
+            function playWaveAnimation() {
+                if (!idle || !waveAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, waveAnim, 0.25);
+            }
+
+            function playDanceAnimation() {
+                if (!idle || !danceAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.2, danceAnim, 0.3);
+            }
+
+            function playSearchAnimation() {
+                if (!idle || !searchAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, searchAnim, 0.25);
+            }
+
+            function playConfusedAnimation() {
+                if (!idle || !confusedAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, confusedAnim, 0.25);
+            }
+
+            function playJumpAnimation() {
+                if (!idle || !jumpAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, jumpAnim, 0.3);
+            }
+
+            function playPocketsAnimation() {
+                if (!idle || !pocketsAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, pocketsAnim, 0.3);
+            }
+
+            function playRopeAnimation() {
+                if (!idle || !ropeAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, ropeAnim, 0.3);
+            }
+
+            function playGolfAnimation() {
+                if (!idle || !golfAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, golfAnim, 0.3);
+            }
+
+            function playReactAnimation() {
+                if (!idle || !reactAnim || currentlyAnimating) return;
+                playModifierAnimation(idle, 0.25, reactAnim, 0.3);
+            }
+
+            function stopCurrentConversation() {
+                if (window._msgTimeout) {
+                    clearTimeout(window._msgTimeout);
+                    window._msgTimeout = null;
+                }
+                if (window._yesTimeout) {
+                    clearTimeout(window._yesTimeout);
+                    window._yesTimeout = null;
+                }
+                if (window._firstMsgTimeout) {
+                    clearTimeout(window._firstMsgTimeout);
+                    window._firstMsgTimeout = null;
+                }
+                if (window._secondMsgTimeout) {
+                    clearTimeout(window._secondMsgTimeout);
+                    window._secondMsgTimeout = null;
+                }
+                bubbleEl.classList.remove('show');
+                conversationCancelled = true;
+                isConversationActive = false;
+                canClickCharacter = true;
+                startBackgroundAwkwardIdle();
+            }
+
+            function resetConversation() {
+                stopCurrentConversation();
+                letterModal.classList.remove('show');
+                letterLinkContainer.classList.remove('show');
+                bubbleEl.classList.remove('show');
+                isConversationActive = false;
+                conversationCancelled = false;
+                canClickCharacter = true;
+
+                if (window._msgTimeout) clearTimeout(window._msgTimeout);
+                if (window._yesTimeout) clearTimeout(window._yesTimeout);
+                if (window._firstMsgTimeout) clearTimeout(window._firstMsgTimeout);
+                if (window._secondMsgTimeout) clearTimeout(window._secondMsgTimeout);
+
+                if (idle && mixer) {
+                    if (currentlyAnimating) {
+                        currentlyAnimating = false;
+                    }
+                    idle.reset().play();
+                }
+
+                bubbleEl.innerHTML = "🔄 Conversation reset! Tap the character to start again. 💬";
+                bubbleEl.classList.add('show');
+                setTimeout(() => {
+                    bubbleEl.classList.remove('show');
+                }, 3000);
+
+                startBackgroundAwkwardIdle();
+            }
+
+            function showMessage(text, duration = 2500, actionType = null) {
+                return new Promise((resolve) => {
+                    if (conversationCancelled) {
+                        resolve();
+                        return;
+                    }
+                    if (window._msgTimeout) clearTimeout(window._msgTimeout);
+                    bubbleEl.innerHTML = text;
+                    bubbleEl.classList.add('show');
+
+                    if (actionType === 'wave') playWaveAnimation();
+                    else if (actionType === 'dance') playDanceAnimation();
+                    else if (actionType === 'search') playSearchAnimation();
+                    else if (actionType === 'confused') playConfusedAnimation();
+                    else if (actionType === 'jump') playJumpAnimation();
+                    else if (actionType === 'pockets') playPocketsAnimation();
+                    else if (actionType === 'rope') playRopeAnimation();
+                    else if (actionType === 'golf') playGolfAnimation();
+                    else if (actionType === 'react') playReactAnimation();
+
+                    window._msgTimeout = setTimeout(() => {
+                        if (!conversationCancelled) {
+                            bubbleEl.classList.remove('show');
+                        }
+                        resolve();
+                    }, duration);
+                });
+            }
+
+            function startBackgroundAwkwardIdle() {
+                if (awkwardInterval) clearInterval(awkwardInterval);
+                awkwardInterval = setInterval(() => {
+                    if (!model || (!isConversationActive && !currentlyAnimating)) {
+                        if (neck) {
+                            const origY = neck.rotation.y;
+                            const origX = neck.rotation.x;
+                            neck.rotation.y += (Math.random() - 0.5) * 0.12;
+                            neck.rotation.x += (Math.random() - 0.5) * 0.07;
+                            setTimeout(() => {
+                                if (neck) { neck.rotation.y = origY; neck.rotation.x = origX; }
+                            }, 600);
+                        }
+                    }
+                }, 3000);
+            }
+
+            function resetNoButton() {
+                if (!noBtnModal) return;
+                noBtnModal.style.position = 'relative';
+                noBtnModal.style.left = '';
+                noBtnModal.style.top = '';
+                noBtnModal.style.transform = '';
+                noBtnModal.style.opacity = '1';
+                noBtnModal.innerText = '🙈 No thanks';
+            }
+
+            function handleNo() {
+                showMessage("😅 Hmm... maybe take your time? The message will wait for you 💕", 2000, null);
+                if (noBtnModal) {
+                    noBtnModal.style.transform = 'translateX(5px)';
+                    setTimeout(() => { if (noBtnModal) noBtnModal.style.transform = ''; }, 200);
+                }
+            }
+
+            function setupNoButtonRunaway() {
+                if (!noBtnModal) return;
+                let isRunawayAnimating = false;
+
+                function moveButtonAway() {
+                    if (isRunawayAnimating) return;
+                    isRunawayAnimating = true;
+                    const maxX = window.innerWidth - 160;
+                    const maxY = window.innerHeight - 80;
+                    const randomX = Math.max(20, Math.min(maxX, Math.random() * maxX));
+                    const randomY = Math.max(50, Math.min(maxY, Math.random() * maxY));
+                    noBtnModal.style.position = 'fixed';
+                    noBtnModal.style.left = `${randomX}px`;
+                    noBtnModal.style.top = `${randomY}px`;
+                    noBtnModal.style.transform = 'scale(0.95)';
+                    noBtnModal.style.transition = 'all 0.2s ease-out';
+                    setTimeout(() => {
+                        if (noBtnModal) noBtnModal.style.transform = '';
+                        isRunawayAnimating = false;
+                    }, 200);
+                }
+
+                noBtnModal.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    moveButtonAway();
+                    handleNo();
+                });
+
+                noBtnModal.addEventListener('touchend', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    moveButtonAway();
+                    handleNo();
+                });
+
+                const checkProximity = (e) => {
+                    if (!letterModal.classList.contains('show')) return;
+                    if (isRunawayAnimating) return;
+                    const btnRect = noBtnModal.getBoundingClientRect();
+                    const buffer = 65;
+                    if (e.clientX > btnRect.left - buffer && e.clientX < btnRect.right + buffer &&
+                        e.clientY > btnRect.top - buffer && e.clientY < btnRect.bottom + buffer) {
+                        moveButtonAway();
+                    }
+                };
+
+                document.addEventListener('mousemove', checkProximity);
+            }
+
+            function setupScrollToShowButtons() {
+                if (!letterContentDiv || scrollListenerAdded) return;
+                const checkScroll = () => {
+                    const scrollTop = letterContentDiv.scrollTop;
+                    const scrollHeight = letterContentDiv.scrollHeight;
+                    const clientHeight = letterContentDiv.clientHeight;
+                    const atBottom = scrollTop + clientHeight >= scrollHeight - 15;
+                    if (atBottom) {
+                        modalButtons.classList.add('show-buttons');
+                        const hint = letterText.querySelector('.scroll-hint');
+                        if (hint) hint.style.opacity = '0';
+                    }
+                };
+                letterContentDiv.style.touchAction = 'pan-y';
+                letterContentDiv.addEventListener('scroll', checkScroll);
+                let touchTimeout;
+                letterContentDiv.addEventListener('touchmove', () => {
+                    if (touchTimeout) clearTimeout(touchTimeout);
+                    touchTimeout = setTimeout(checkScroll, 50);
+                }, { passive: true });
+                setTimeout(checkScroll, 200);
+                scrollListenerAdded = true;
+            }
+
+            function handleYes() {
+                stopCurrentConversation();
+                letterModal.classList.remove('show');
+                canClickCharacter = false;
+
+                if (window._msgTimeout) clearTimeout(window._msgTimeout);
+                bubbleEl.classList.remove('show');
+                playDanceAnimation();
+
+                bubbleEl.innerHTML = "💖 YAY! She said YES! 💖 🥳🎉";
+                bubbleEl.classList.add('show');
+
+                const firstMsgTimeout = setTimeout(() => {
+                    if (!conversationCancelled) {
+                        bubbleEl.classList.remove('show');
+                        setTimeout(() => {
+                            if (!conversationCancelled) {
+                                bubbleEl.innerHTML = "🎉 Can't wait to tell Reage the good news! 🎉";
+                                bubbleEl.classList.add('show');
+
+                                const secondMsgTimeout = setTimeout(() => {
+                                    if (!conversationCancelled) {
+                                        bubbleEl.classList.remove('show');
+                                        canClickCharacter = true;
+                                        isConversationActive = false;
+                                        conversationCancelled = false;
+                                    }
+                                }, 5000);
+
+                                if (window._secondMsgTimeout) clearTimeout(window._secondMsgTimeout);
+                                window._secondMsgTimeout = secondMsgTimeout;
+                            }
+                        }, 200);
+                    }
+                }, 5000);
+
+                if (window._firstMsgTimeout) clearTimeout(window._firstMsgTimeout);
+                window._firstMsgTimeout = firstMsgTimeout;
+
+                letterLinkContainer.classList.remove('show');
+                scrollListenerAdded = false;
+                modalButtons.classList.remove('show-buttons');
+                startBackgroundAwkwardIdle();
+                resetNoButton();
+                createHeartExplosion();
+            }
+
+            function createHeartExplosion() {
+                for (let i = 0; i < 60; i++) {
+                    let heartDiv = document.createElement('div');
+                    heartDiv.innerHTML = ['❤️', '💖', '💗', '💘', '💕'][Math.floor(Math.random() * 5)];
+                    heartDiv.style.position = 'fixed';
+                    heartDiv.style.fontSize = (Math.random() * 20 + 14) + 'px';
+                    heartDiv.style.left = Math.random() * window.innerWidth + 'px';
+                    heartDiv.style.bottom = '-30px';
+                    heartDiv.style.zIndex = '1000';
+                    heartDiv.style.pointerEvents = 'none';
+                    heartDiv.style.transition = 'all 2.5s cubic-bezier(0.2, 0.9, 0.6, 1.2)';
+                    heartDiv.style.opacity = '1';
+                    document.body.appendChild(heartDiv);
+                    const driftX = (Math.random() - 0.5) * 120;
+                    setTimeout(() => {
+                        heartDiv.style.bottom = window.innerHeight + 40 + 'px';
+                        heartDiv.style.left = (parseFloat(heartDiv.style.left) + driftX) + 'px';
+                        heartDiv.style.opacity = '0';
+                        heartDiv.style.transform = `rotate(${Math.random() * 60 - 30}deg)`;
+                    }, 20);
+                    setTimeout(() => heartDiv.remove(), 2800);
+                }
+            }
+
+            async function startConversationSequence() {
+                if (isConversationActive || !modelLoaded) return;
+
+                canClickCharacter = true;
+                conversationCancelled = true;
+                stopCurrentConversation();
+                await new Promise(r => setTimeout(r, 100));
+
+                isConversationActive = true;
+                conversationCancelled = false;
+                if (awkwardInterval) clearInterval(awkwardInterval);
+
+               try {
+    if (window._msgTimeout) clearTimeout(window._msgTimeout);
+    bubbleEl.classList.remove('show');
+
+    await showMessage("👋 Hi Rea!", 3000, 'wave');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 300));
+
+    await showMessage("I've got a special delivery for you!", 3000, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 300));
+
+    await showMessage("💖 Someone's heart just jumped thinking about you!", 3500, 'jump');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 400));
+
+    await showMessage("😅 This person is usually so confident...", 2500, 'confused');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 350));
+
+    await showMessage("but with you?", 1800, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 400));
+
+    await showMessage("Total butterflies! 🦋", 2500, 'rope');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 500));
+
+    await showMessage("They've been practicing how to say this...", 2800, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 350));
+
+    await showMessage("are you ready for the big swing?⛳", 3200, 'golf');
+    if (conversationCancelled) throw new Error("Cancelled");               
+    await new Promise(r => setTimeout(r, 500));
+
+    await showMessage("📜 I have a letter for you!", 2000, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 300));
+
+    await showMessage("📜 Um... where did it go?", 2200, 'pockets');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 400));
+
+    await showMessage("Let me check my pockets...", 2000, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 450));
+
+    await showMessage("📜 Oh! There it is!", 2000, 'react');
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 350));
+
+    await showMessage("I almost lost it with all the excitement!", 2800, null);
+    if (conversationCancelled) throw new Error("Cancelled");
+    await new Promise(r => setTimeout(r, 400));
+
+    if (!conversationCancelled) {
+        if (window._msgTimeout) clearTimeout(window._msgTimeout);
+        bubbleEl.innerHTML = "📜 Please open it when you're ready 💌";
+        bubbleEl.classList.add('show');
+        letterLinkContainer.classList.add('show');
+    }
+} catch (e) {
+    console.log("Conversation cancelled");
+}
+
+isConversationActive = false;
+startBackgroundAwkwardIdle();
+            }
+
+            function openLetterModal() {
+                letterModal.classList.add('show');
+                envelopeWrapper.classList.remove('flap');
+                letterText.classList.remove('show-text');
+                letterContentDiv.scrollTop = 0;
+                modalButtons.classList.remove('show-buttons');
+                scrollListenerAdded = false;
+                resetNoButton();
+                const hint = letterText.querySelector('.scroll-hint');
+                if (hint) hint.style.opacity = '0.7';
+            }
+
+            function openEnvelope() {
+                envelopeWrapper.classList.add('flap');
+                setTimeout(() => {
+                    letterText.classList.add('show-text');
+                    setupScrollToShowButtons();
+                }, 800);
+            }
+
+            function initThree() {
+                const MODEL_PATH = 'https://s3-us-west-2.amazonaws.com/s.cdpn.io/1376484/stacy_lightweight.glb';
+                const canvas = document.querySelector('#c');
+                const backgroundColor = 0xfae1dd;
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(backgroundColor);
+                scene.fog = new THREE.Fog(backgroundColor, 60, 100);
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+                renderer.shadowMap.enabled = true;
+                renderer.setPixelRatio(window.devicePixelRatio);
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 30;
+                camera.position.x = 0;
+                camera.position.y = -3;
+
+                let stacy_txt = new THREE.TextureLoader().load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1376484/stacy.jpg');
+                stacy_txt.flipY = false;
+                const stacy_mtl = new THREE.MeshPhongMaterial({ map: stacy_txt, color: 0xffffff, skinning: true });
+                var loader = new THREE.GLTFLoader();
+                loader.load(MODEL_PATH, function (gltf) {
+                    model = gltf.scene;
+                    let fileAnimations = gltf.animations;
+                    model.traverse(o => {
+                        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = stacy_mtl; }
+                        if (o.isBone && o.name === 'mixamorigNeck') neck = o;
+                        if (o.isBone && o.name === 'mixamorigSpine') waist = o;
+                    });
+                    model.scale.set(7, 7, 7);
+                    model.position.y = -11;
+                    scene.add(model);
+                    if (loaderAnim) loaderAnim.style.display = 'none';
+                    mixer = new THREE.AnimationMixer(model);
+                    let clips = fileAnimations.filter(val => val.name !== 'idle');
+                    possibleAnims = [];
+
+                    console.log("Available animations:", clips.map(c => c.name));
+
+                    clips.forEach(val => {
+                        let clip = THREE.AnimationClip.findByName(clips, val.name);
+                        if (clip) {
+                            if (clip.tracks) { clip.tracks.splice(3, 3); clip.tracks.splice(9, 3); }
+                            let action = mixer.clipAction(clip);
+                            possibleAnims.push(action);
+
+                            let nameLower = val.name.toLowerCase();
+                            console.log("Animation found:", val.name);
+
+                            if (nameLower.includes('wave') || nameLower.includes('greet')) waveAnim = action;
+                            if (nameLower.includes('dance') || nameLower.includes('happy')) danceAnim = action;
+                            if (nameLower.includes('search') || nameLower.includes('look')) searchAnim = action;
+                            if (nameLower.includes('confused') || nameLower.includes('question') || nameLower.includes('shrug')) confusedAnim = action;
+                            if (nameLower.includes('jump') || nameLower.includes('hop')) jumpAnim = action;
+                            if (nameLower.includes('pocket')) pocketsAnim = action;
+                            if (nameLower.includes('rope') || nameLower.includes('skip')) ropeAnim = action;
+                            if (nameLower.includes('golf') || nameLower.includes('swing')) golfAnim = action;
+                            if (nameLower.includes('react') || nameLower.includes('shock') || nameLower.includes('scare')) reactAnim = action;
+                        }
+                    });
+
+                    // Assign fallback animations if specific ones not found - use first available as fallback
+                    if (possibleAnims.length > 0) {
+                        if (!waveAnim) waveAnim = possibleAnims[0];
+                        if (!danceAnim) danceAnim = possibleAnims[0];
+                        if (!searchAnim) searchAnim = possibleAnims[0];
+                        if (!confusedAnim) confusedAnim = possibleAnims[possibleAnims.length > 1 ? 1 : 0];
+                        if (!jumpAnim) jumpAnim = possibleAnims[0];
+                        if (!pocketsAnim) pocketsAnim = possibleAnims[0];
+                        if (!ropeAnim) ropeAnim = possibleAnims[0];
+                        if (!golfAnim) golfAnim = possibleAnims[0];
+                        if (!reactAnim) reactAnim = possibleAnims[0];
+                    }
+
+                    console.log("Animations assigned - wave:", !!waveAnim, "dance:", !!danceAnim, "confused:", !!confusedAnim, "jump:", !!jumpAnim, "react:", !!reactAnim);
+
+                    let idleAnim = THREE.AnimationClip.findByName(fileAnimations, 'idle');
+                    if (idleAnim) {
+                        if (idleAnim.tracks) { idleAnim.tracks.splice(3, 3); idleAnim.tracks.splice(9, 3); }
+                        idle = mixer.clipAction(idleAnim);
+                        idle.play();
+                    }
+                    modelLoaded = true;
+                    startBackgroundAwkwardIdle();
+                }, undefined, (error) => console.error(error));
+
+                let hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.61);
+                hemiLight.position.set(0, 50, 0);
+                scene.add(hemiLight);
+                let dirLight = new THREE.DirectionalLight(0xffffff, 0.54);
+                dirLight.position.set(-8, 12, 8);
+                dirLight.castShadow = true;
+                scene.add(dirLight);
+                let floorGeometry = new THREE.PlaneGeometry(5000, 5000, 1, 1);
+                let floorMaterial = new THREE.MeshPhongMaterial({ color: 0xeeeeee, shininess: 0 });
+                let floor = new THREE.Mesh(floorGeometry, floorMaterial);
+                floor.rotation.x = -0.5 * Math.PI;
+                floor.receiveShadow = true;
+                floor.position.y = -11;
+                scene.add(floor);
+
+                let geometry = new THREE.SphereGeometry(8, 32, 32);
+                let material = new THREE.MeshBasicMaterial({ color: 0xffaaaa, transparent: true, opacity: 0.15 });
+                let sphere = new THREE.Mesh(geometry, material);
+                sphere.position.z = -15;
+                sphere.position.y = -2.5;
+                sphere.position.x = -0.25;
+                scene.add(sphere);
+            }
+
+            function updateRender() {
+                if (mixer) mixer.update(clock.getDelta());
+                if (renderer && scene && camera) {
+                    const w = window.innerWidth, h = window.innerHeight;
+                    if (renderer.domElement.width !== w || renderer.domElement.height !== h) {
+                        renderer.setSize(w, h, false);
+                        camera.aspect = w / h;
+                        camera.updateProjectionMatrix();
+                    }
+                    renderer.render(scene, camera);
+                }
+                requestAnimationFrame(updateRender);
+            }
+
+            function setupCharacterClick() {
+                window.addEventListener('click', (e) => {
+                    if (!modelLoaded) return;
+                    if (letterLinkContainer.classList.contains('show') || letterModal.classList.contains('show')) return;
+                    if (!canClickCharacter) return;
+
+                    const mouse = new THREE.Vector2();
+                    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+                    raycaster.setFromCamera(mouse, camera);
+                    const intersects = raycaster.intersectObjects(scene.children, true);
+
+                    let hitCharacter = false;
+                    for (let i = 0; i < intersects.length; i++) {
+                        let obj = intersects[i].object;
+                        while (obj.parent) {
+                            if (obj === model) {
+                                hitCharacter = true;
+                                break;
+                            }
+                            obj = obj.parent;
+                        }
+                        if (hitCharacter) break;
+                    }
+
+                    if (hitCharacter) {
+                        if (isConversationActive) stopCurrentConversation();
+                        startConversationSequence();
+                    }
+                });
+
+                window.addEventListener('touchend', (e) => {
+                    if (!modelLoaded) return;
+                    if (letterLinkContainer.classList.contains('show') || letterModal.classList.contains('show')) return;
+                    if (!canClickCharacter) return;
+                    e.preventDefault();
+
+                    const touch = e.changedTouches[0];
+                    const mouse = new THREE.Vector2();
+                    mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+
+                    raycaster.setFromCamera(mouse, camera);
+                    const intersects = raycaster.intersectObjects(scene.children, true);
+
+                    let hitCharacter = false;
+                    for (let i = 0; i < intersects.length; i++) {
+                        let obj = intersects[i].object;
+                        while (obj.parent) {
+                            if (obj === model) {
+                                hitCharacter = true;
+                                break;
+                            }
+                            obj = obj.parent;
+                        }
+                        if (hitCharacter) break;
+                    }
+
+                    if (hitCharacter) {
+                        if (isConversationActive) stopCurrentConversation();
+                        startConversationSequence();
+                    }
+                });
+            }
+
+            function trackMouse() {
+                document.addEventListener('mousemove', function (e) {
+                    if (!neck || !waist) return;
+
+                    function getMouseDegrees(x, y, degreeLimit) {
+                        let dx = 0, dy = 0;
+                        let w = { x: window.innerWidth, y: window.innerHeight };
+                        if (x <= w.x / 2) { let xdiff = w.x / 2 - x; let xPercentage = xdiff / (w.x / 2) * 100; dx = degreeLimit * xPercentage / 100 * -1; }
+                        if (x >= w.x / 2) { let xdiff = x - w.x / 2; let xPercentage = xdiff / (w.x / 2) * 100; dx = degreeLimit * xPercentage / 100; }
+                        if (y <= w.y / 2) { let ydiff = w.y / 2 - y; let yPercentage = ydiff / (w.y / 2) * 100; dy = degreeLimit * 0.5 * yPercentage / 100 * -1; }
+                        if (y >= w.y / 2) { let ydiff = y - w.y / 2; let yPercentage = ydiff / (w.y / 2) * 100; dy = degreeLimit * yPercentage / 100; }
+                        return { x: dx, y: dy };
+                    }
+
+                    let neckDegrees = getMouseDegrees(e.clientX, e.clientY, 45);
+                    neck.rotation.y = THREE.Math.degToRad(neckDegrees.x);
+                    neck.rotation.x = THREE.Math.degToRad(neckDegrees.y);
+
+                    let waistDegrees = getMouseDegrees(e.clientX, e.clientY, 25);
+                    waist.rotation.y = THREE.Math.degToRad(waistDegrees.x);
+                });
+            }
+
+            openLetterBtn.addEventListener('click', () => { letterLinkContainer.classList.remove('show'); openLetterModal(); });
+            heartIcon.addEventListener('click', (e) => { e.stopPropagation(); openEnvelope(); });
+            yesBtnModal.addEventListener('click', handleYes);
+            resetBtn.addEventListener('click', resetConversation);
+            setupNoButtonRunaway();
+
+            window.addEventListener('resize', () => {
+                if (renderer && camera) {
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                }
+            });
+
+            window.onload = () => {
+                initThree();
+                updateRender();
+                setupCharacterClick();
+                trackMouse();
+            };
+        })();
+    </script>
+</body>
+
+</html>
